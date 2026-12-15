@@ -1,0 +1,1 @@
+Keep media, transcripts, models and environments out of Git. Use an isolated worktree. Test offline inference, cancellation, editable preview and exports before committing. Merge only with explicit approval.
