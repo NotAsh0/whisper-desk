@@ -1,0 +1,9 @@
+.gradle/
+.cxx/
+build/
+local.properties
+*.apk
+*.bin
+*.wav
+.idea/
+*.jks
