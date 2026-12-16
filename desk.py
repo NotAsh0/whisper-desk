@@ -320,5 +320,8 @@ class Desk(tk.Tk):
 
 
 if __name__ == "__main__":
+    from windows_shell import configure_app_identity
+
+    configure_app_identity()
     ctypes.windll.user32.SetProcessDPIAware()
     Desk().mainloop()

@@ -14,6 +14,16 @@ Whisper Desk transcribes audio and video on your device. Choose a Whisper model,
 
 3. Double-click **Whisper Desk.cmd**. On first launch it creates a Python environment under `%LOCALAPPDATA%\WhisperDesk\venv` and installs the required packages, including FFmpeg through imageio-ffmpeg. For optional YouTube input, install a current [Node.js](https://nodejs.org/) or [Deno](https://deno.com/) and put it on your PATH.
 
+### Pin Whisper Desk to the taskbar
+
+From the Windows source folder, run this once in PowerShell to create or update the **Whisper Desk** shortcut in your Start menu.
+
+```powershell
+& '.\Whisper Desk.cmd' --shortcut
+```
+
+Search for **Whisper Desk** in Start, right-click the result and choose **Pin to taskbar**. Use the **More** menu if needed. The shortcut uses the app icon and opens the source folder where you ran setup. Each source folder has a separate Windows taskbar identity, so a pin opens the intended copy even if another copy is running. If you move the app folder or replace an older pin, unpin the old entry, run setup again and pin the updated shortcut.
+
 ## Transcribe and export
 
 1. Browse for an audio or video file (Ctrl+O), or paste a single HTTPS YouTube link for a recorded video you have permission to download.

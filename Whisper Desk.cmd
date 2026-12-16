@@ -12,6 +12,10 @@ if errorlevel 1 (
   "%env%\Scripts\python.exe" -m pip install --disable-pip-version-check -r requirements.txt || goto fail
   copy /y requirements.txt "%env%\installed.txt" >nul
 )
+if /i "%~1"=="--shortcut" (
+  "%env%\Scripts\python.exe" windows_shell.py
+  exit /b
+)
 start "" "%env%\Scripts\pythonw.exe" desk.py
 exit /b
 :fail
