@@ -42,6 +42,7 @@ class Desk(tk.Tk):
         super().__init__()
         self.tk.call("tk", "scaling", min(1.5, self.tk.call("tk", "scaling")))
         self.title("Whisper Desk")
+        self.iconbitmap(default=str(Path(__file__).with_name("whisper-desk.ico")))
         self.geometry("1080x690")
         self.minsize(860, 650)
         self.configure(bg=PAPER)
