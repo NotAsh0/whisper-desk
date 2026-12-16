@@ -1,9 +1,40 @@
+# Android build output and local configuration
 .gradle/
 .cxx/
 build/
 local.properties
-*.apk
-*.bin
-*.wav
 .idea/
+*.apk
+*.aab
 *.jks
+*.keystore
+
+# Recordings, transcripts and model files
+/exports/
+/transcripts/
+/models/
+*.aac
+*.flac
+*.m4a
+*.mkv
+*.mov
+*.mp3
+*.mp4
+*.ogg
+*.opus
+*.wav
+*.webm
+*.srt
+*.vtt
+*.bin
+*.part
+
+# Local configuration
+.env
+.env.*
+
+# Plain text and JSON exports
+*.json
+*.txt
+!CMakeLists.txt
+!/licenses/*.txt
