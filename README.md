@@ -1,41 +1,53 @@
 # Whisper Desk for Android
 
-This branch contains the Android client. For the desktop application switch to the windows branch.
+Transcribe audio and video on your Android device, edit the result and export TXT, Markdown, SRT or JSON. Android 9 (API 28) or later is required. For the desktop app, see the [Windows setup guide](https://github.com/NotAsh0/whisper-desk/tree/windows).
 
-## Install and use
+## Build and install for testing
 
-Use the arm64-v8a debug APK for a 64-bit ARM phone running Android 9 or later. The x86_64 APK is for compatible emulators. These are personal test builds. Only install a build you trust. Use a release signing key before distributing.
+Install a JDK (JDK 21 works), [Android SDK](https://developer.android.com/studio) Platform 36, Build Tools 36.0.0, Platform Tools, NDK 28.2.13676358 and CMake 3.22.1. Set `JAVA_HOME` and `ANDROID_HOME` to the JDK and SDK locations. Enable USB debugging to install on a phone with `adb`.
 
-1. Open Whisper Desk and select local audio or video with the Android file picker. For YouTube, paste a single HTTPS video link you have permission to download. No account, playlist or live support.
-2. Choose a model and tap Transcribe. Small is selected by default. Try Tiny or Base for lower memory use. Keep the app open. Cancel stops the job and leaves the previous transcript intact. Native loading and network operations can take a moment to stop.
-3. Edit the result and choose Export. Save to a local folder. TXT and Markdown allow arbitrary edits. Keep one logical line per timed cue for SRT and JSON. A blank line omits that cue. Wrapped text is fine. Edits do not retime speech.
-4. Export before leaving. There is no transcript history or background service. Backups are disabled. Android can discard an activity under memory pressure.
+```powershell
+git clone --branch android --recurse-submodules https://github.com/NotAsh0/whisper-desk.git
+cd whisper-desk
+.\gradlew.bat assembleDebug
+```
+
+On macOS or Linux use `./gradlew assembleDebug`. If you already cloned the branch, run `git submodule update --init --recursive` before building. The wrapper downloads Gradle and verifies its checksum.
+
+Find the APKs in `build/outputs/apk/debug`. Install the `arm64-v8a` build on a 64-bit ARM phone or the `x86_64` build on a compatible emulator. For example, with one ARM64 phone connected:
+
+```powershell
+adb install .\build\outputs\apk\debug\WhisperDesk-arm64-v8a-debug.apk
+```
+
+GitHub hosts the source. The commands above build a debug APK for local testing. See [third-party licensing](#license) before publishing binaries.
+
+## Transcribe and export
+
+1. Select audio or video with the Android file picker. You can also paste a single HTTPS YouTube link for a recorded video you have permission to download. Playback restrictions and extractor changes can prevent downloads.
+2. Choose a model and tap **Transcribe**. Small is the default. Try Tiny or Base on devices with less available memory. Keep the app open during transcription. Cancelling preserves the previous transcript and can take a moment during native loading or network operations.
+3. Edit the transcript and choose **Export**. For SRT and JSON, keep one logical line per timed cue. A blank line omits that cue. Visual wrapping is fine, and edits leave the cue times in place.
+4. Export before leaving. The app keeps the transcript in memory and Android can discard the activity under memory pressure.
 
 ## Storage and privacy
 
-The app uses four CPU threads and multilingual whisper.cpp with greedy decoding and automatic language detection. Q5 model files differ from CTranslate2 INT8 on Windows. The first use downloads the chosen model from the ggerganov/whisper.cpp repository on Hugging Face, verifies SHA-256 and saves it in private no-backup storage. Future local runs need no network. Clear app storage to remove all cached models.
+Whisper runs locally on four CPU threads, with automatic language detection. The app downloads and verifies each selected model on its first use and caches it in private app storage. Cached models work offline with local files. Clear app storage to remove cached models.
 
-| Model | Parameters | Download |
-| --- | ---: | ---: |
-| Tiny | 39M | 32 MB |
-| Base | 74M | 60 MB |
-| Small | 244M | 190 MB |
-| Medium | 769M | 539 MB |
+| Model | Download |
+| --- | ---: |
+| Tiny | 32 MB |
+| Base | 60 MB |
+| Small | 190 MB |
+| Medium | 539 MB |
 
-Model downloads and YouTube require internet. No analytics, paid APIs or cloud speech processing. YouTube receives requested links. The app asks only for internet permission. Choose local files and a local keyboard for sensitive material. Debug builds are accessible to authorized debugging tools.
-
-Allow room for extracted libraries, a temporary media copy and 16 kHz mono float audio (about 230 MB per hour). Temporary files are removed at job end. An interrupted process can leave cache files. Split long recordings if storage or memory is tight. Performance, battery and heat depend on the phone. Check numbers, names, timestamps and unfamiliar terms before relying on the text.
-
-## Build
-
-Clone with submodules or run `git submodule update --init --recursive` on this branch. Install JDK 21, Android SDK platform 36, Build Tools 36, NDK 28.2.13676358 and CMake 3.22.1. Set JAVA_HOME and ANDROID_HOME. Run `gradlew.bat assembleDebug` on Windows. APKs appear under build/outputs/apk/debug. The ARM64 and x86_64 builds are separate.
+Model downloads and optional YouTube access require internet. The app uses no analytics or cloud speech processing and requests only internet permission. YouTube receives requested links. Choose a local folder for exports if you want to keep them on the device. Temporary decoded audio takes about 230 MB per hour. An interruption can leave temporary files behind. Review names, numbers and timestamps before relying on the transcript.
 
 ## Smoke test
 
-Use an original short spoken WAV with a reference sentence. Confirm that an empty source prompts for a file. Select Tiny, transcribe, compare the result and detected language, and repeat in airplane mode. Edit a line, save each format and check filenames, Unicode text and cue timing. Start another run, cancel, and confirm the previous edits remain. Check that a failed download allows retry. Repeat with Small. Verify links only with permitted material.
+Use a short speech recording with a reference sentence. Check that an empty source prompts for a file. Transcribe with Tiny, repeat in airplane mode after the model downloads, then edit a line and check text and timing in the four export formats. Cancel another run and check that the edited transcript remains available. If a model download fails, check that you can retry. If you [report a bug](https://github.com/NotAsh0/whisper-desk/issues), include the Android version, input format, model and steps to reproduce. Use a synthetic sample in public reports.
 
-## Dependencies
+## License
 
-- [Whisper](https://github.com/openai/whisper) and [whisper.cpp](https://github.com/ggml-org/whisper.cpp), pinned in the Git submodule.
-- [Quantized Whisper models](https://huggingface.co/ggerganov/whisper.cpp).
-- [youtubedl-android](https://github.com/yausername/youtubedl-android) packages yt-dlp and FFmpeg. Extractor changes can break YouTube downloads. Review bundled dependency licenses before redistribution.
+Whisper Desk source is available under the [MIT License](LICENSE). The Gradle wrapper (scripts and JAR) is distributed under the [Apache License 2.0](licenses/Apache-2.0.txt). The [whisper.cpp submodule](whispercpp) and [quantized models](https://huggingface.co/ggerganov/whisper.cpp) retain their respective upstream terms.
+
+Android APKs bundle [youtubedl-android](https://github.com/JunkFood02/youtubedl-android/blob/master/LICENSE), which carries the GPLv3 license, along with [yt-dlp](https://github.com/yt-dlp/yt-dlp#license) and [FFmpeg](https://ffmpeg.org/legal.html). Before distributing an APK, check the exact packaged components and build options and fulfill the applicable license, notice and corresponding-source requirements.
